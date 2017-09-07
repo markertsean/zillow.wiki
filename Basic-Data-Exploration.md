@@ -4,25 +4,41 @@ The data set as of August 24th, 2017 contains over three million rows (or postin
 
 Plotting the date vs logerror by itself showed no long term time variance. However, the date can be converted to a day of the week rather easily. Taking the first date that appears as day 0, and using a modulus operation, we generate a histogram of the count of transactions that occur on a given day. We find that the vast majority of transactions occur on Friday, with almost no transactions on the weekend, and increasing number of transactions leading to Friday. Note the histogram is sorted, so the days of the week are in a semi-chronological order.
 
+
 Figure 1: Transactions by Day of Week
+
+![Figure 1](https://github.com/markertsean/zillow/blob/master/images/Explore/DayOfWeek.png)
+
 
 Checking the dataset for NaNs and missing data, we see that the variables BuildingClassTypeID, TypeConstructionTypeID, ArchitecturalTypeID, and StoryTypeID contain greater than 99.5% missing values. Considering these are identifications and not amenities, this would leave us with only a few hundred data points to train over. This is not enough for robust classifications, so let's drop the columns.
 
 The AC units leaves us room for play. Examining the log of the count of the different AC options, We see there are only one of the purchases with refrigeration and evaporative cooling, and small number listed as wall units or none. We can easily combine the other units into the 'yes' category.
 
+
 Figure 2: Transactions by AC unit
+![Figure 2](https://github.com/markertsean/zillow/blob/master/images/Explore/ACCount.png)
+
 
 Doing a quick combination of some of the categories, we can look at the kernel of the transaction dates for the different options. It is interesting that the NaNs and 'central air' units show similar peaks and ridges, where the 'yes' and 'none' distributions are more unique. One might expect 'central' and 'yes' to show a similar distribution, and 'none' and NaN categories to overlap more as well. Usually, AC would be advertised as a feature, and in this dataset NaN is commonly used for nothing listed. It is possible these are due to some regional differences. In a hot region it might be important to specify the kind of AC, or list a unit does not have it, where in a cool region it may not be a consideration, and people might not have knowledge of different of AC units. This is absolutely worth following up, and will be continued in further sections.
 
+
 Figure 3: AC unit transaction date kernel
+![Figure 3](https://github.com/markertsean/zillow/blob/master/images/Explore/ACKernel.png)
+
 
 We can next look at the PropertyLandUseTypeID. This has many categories and splits the data set quite a bit between them. While most are residential and may provide easy to combine, there are a few classified as non-residential/offices, and this small number will have to be handled creatively in further analysis.
 
+
 Figure 4: Land use log Count
+![Figure 4](https://github.com/markertsean/zillow/blob/master/images/Explore/LandUseCount.png)
+
 
 This is a useful category to compare against the logerror. Generating a violinplot, we see there are some categories with a much higher spread than others-the ones where the number in the sample is small. This can have two possible reasons-the low number in the sample have led to a low significance variation in their distribution, or the low number of these coincides with rarity in their own algorithms, making it difficult to accurately predict the price, and thus the large spread in logerror. We must handle these categories very carfully in our further analysis.
 
+
 Figure 5: Land use violin plot
+![Figure 5](https://github.com/markertsean/zillow/blob/master/images/Explore/LandUseViolin.png)
+
 
 The next variable of interest was HeatingOrSystemTypeID, which is related to the AC unit. The variable distribution was similar as well, with a few odd systems, with 'Yes', 'NaN', and 'Central' as major factors, with a few additional systems in place. There is little difference between their logerror kernels, so we will handle these when we handle the AC units.
 
@@ -30,23 +46,35 @@ Moving onto variables that can be grouped, we start by analyzing pools. The pool
 
 For tracking garages, we see there is a garagecarcount and garagetotalsqft. Needless to say these two show high correlation. Examining the distribution of the log of the count of number of transactions, we see a huge dropoff after about three garages. This may be useful as a categorical variable, or just using the garagesqft variable.
 
+
 Figure 6: Log of Garage Count
+![Figure 6](https://github.com/markertsean/zillow/blob/master/images/Explore/GarageCount.png)
+
 
 There are several variables tracking bathrooms. Generating a correlation map we see a few trends between them. Namely, two variables are identical, and the fullbathcnt is almost identical to those. Only one variable from this group is needed.
 
+
 Figure 7:Correlation plot for bathrooms
+![Figure 7](https://github.com/markertsean/zillow/blob/master/images/Explore/BathroomCorr.png)
+
 
 For fireplaces we see more redundant variables. The fireplacecnt contains the number of fireplaces, while the fireplaceflag indicates whether or not there are fireplaces. Drop the flag.
 
 There are roughly 10 variables measuring different square footage, 7 of which contain over 90% NaNs. This makes their usage together very difficult, as we cannot check correlation between the variables. If we use the three with abundant data, we find one variable is a duplicate of the other, and the other completely uncorrelated. This leaves us with two square footage variables independent of eachother, and we don't even have to run PCA analysis.
 
+
 Figure 8: Correlation plot for square footage variables
+![Figure 8](https://github.com/markertsean/zillow/blob/master/images/Explore/SqftCorr.png)
+
 
 Looking together at census and assement data, there is a lot to drop. The census track and block variables contain codes used to identify the areas done in the census. There are thousands of these, and there are other, more clear labels in the dataset if we want to use locations. Drop these. Further, these is an assesmentyear variable for the houses, but all are for 2015. Drop.
 
 Next is taxes. There are only about 2000 samples flagged with the taxdelinquencyflag, but that should be enough data to explore. The four tax variables show high correlation, and are perfect for PCA. Logging and rescaling the data, we are able to generate two axes that encompass 96% of the information (85 and 11 percent per axis). This dimensionality reduction will help in future analysis.
 
+
 Figure 9: Correlation plot for tax variables
+![Figure 9](https://github.com/markertsean/zillow/blob/master/images/Explore/TaxCorr.png)
+
 
 Here we are left with a variety of unrelated variables. The propertylandusecodes are certainly valuable, but there are dozens of codes without explination. While beneficial, I will not use them further.
 
@@ -66,6 +94,9 @@ Unitcnt contains the total number of units in a building, can be used to create 
 
 Finally, we can use the roomcnt variable as another continuous variable, and make a flag for no known rooms (roomcnt=0).
 
+
 Figure 10: Distribution of Room Count
+![Figure 10](https://github.com/markertsean/zillow/blob/master/images/Explore/RoomCount.png)
+
 
 This was designed to be a simple exploratory analysis. Moving forward, I will explore the variables selected in more detail, clean it, and prepare the data for training.
